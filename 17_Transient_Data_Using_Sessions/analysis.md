@@ -1,28 +1,28 @@
-# Tutorial 17: Transient Data Using Sessions
+# Tutorial 17: Data Sementara Menggunakan Sessions
 
-## Overview
+## Gambaran Umum
 
-This tutorial demonstrates how to use sessions in Pyramid web applications to store transient data that persists across multiple requests from the same user. Sessions are essential for maintaining user state, implementing login systems, shopping carts, and other features that require data persistence between page visits.
+Tutorial ini mendemonstrasikan cara menggunakan sessions dalam aplikasi web Pyramid untuk menyimpan data sementara yang bertahan di beberapa request dari pengguna yang sama. Sessions sangat penting untuk mempertahankan state pengguna, mengimplementasikan sistem login, keranjang belanja, dan fitur lainnya yang memerlukan persistensi data antara kunjungan halaman.
 
-## Key Concepts
+## Konsep Utama
 
-### What are Sessions?
+### Apa itu Sessions?
 
-Sessions provide a way to store data that persists across multiple HTTP requests from the same client. Unlike cookies, session data is stored on the server side, making it more secure for sensitive information.
+Sessions menyediakan cara untuk menyimpan data yang bertahan di beberapa HTTP request dari client yang sama. Tidak seperti cookies, data session disimpan di sisi server, membuatnya lebih aman untuk informasi sensitif.
 
-### Session Types in Pyramid
+### Tipe Sessions dalam Pyramid
 
-1. **Signed Cookie Sessions**: Data is stored in a signed cookie on the client side
-2. **Server-side Sessions**: Data is stored on the server (requires additional configuration)
-3. **Database Sessions**: Data is stored in a database
+1. **Signed Cookie Sessions**: Data disimpan dalam cookie yang ditandatangani di sisi client
+2. **Server-side Sessions**: Data disimpan di server (membutuhkan konfigurasi tambahan)
+3. **Database Sessions**: Data disimpan dalam database
 
-This tutorial uses Signed Cookie Sessions, which are the default and most commonly used type.
+Tutorial ini menggunakan Signed Cookie Sessions, yang merupakan tipe default dan paling umum digunakan.
 
-## Implementation Details
+## Detail Implementasi
 
-### Application Configuration
+### Konfigurasi Aplikasi
 
-The session factory is configured in `tutorial/__init__.py`:
+Factory session dikonfigurasi di `tutorial/__init__.py`:
 
 ```python
 from pyramid.session import SignedCookieSessionFactory
@@ -32,159 +32,159 @@ def main(global_config, **settings):
     config = Configurator(settings=settings, session_factory=my_session_factory)
 ```
 
-### Session Operations
+### Operasi Session
 
-#### Storing Data
+#### Menyimpan Data
 ```python
 session = request.session
 session['username'] = 'john_doe'
 session['login_time'] = str(request.datetime)
 ```
 
-#### Retrieving Data
+#### Mengambil Data
 ```python
 username = session.get('username')
 counter = session.get('counter', 0)
 ```
 
-#### Checking for Keys
+#### Memeriksa Kunci
 ```python
 if 'username' in session:
-    # User is logged in
+    # Pengguna sudah login
 ```
 
-#### Removing Data
+#### Menghapus Data
 ```python
 del session['username']
 ```
 
-#### Clearing Entire Session
+#### Membersihkan Seluruh Session
 ```python
 session.invalidate()
 ```
 
 ### Flash Messages
 
-Flash messages are temporary messages stored in the session that are displayed once and then automatically removed:
+Flash messages adalah pesan sementara yang disimpan dalam session yang ditampilkan sekali dan kemudian secara otomatis dihapus:
 
 ```python
-request.session.flash('Welcome!', 'success')
-request.session.flash('Error occurred', 'error')
+request.session.flash('Selamat datang!', 'success')
+request.session.flash('Terjadi error', 'error')
 
-# In template
+# Di template
 {% for message in request.session.pop_flash() %}
 <div class="flash-{{ message.category }}">{{ message }}</div>
 {% endfor %}
 ```
 
-## Features Implemented
+## Fitur yang Diimplementasikan
 
-### 1. User Authentication
-- Login form with username input
-- Session-based authentication
-- Login/logout functionality
-- Welcome messages using flash messages
+### 1. Autentikasi Pengguna
+- Form login dengan input username
+- Autentikasi berbasis session
+- Fungsi login/logout
+- Pesan selamat datang menggunakan flash messages
 
-### 2. Session Data Persistence
-- Username storage across requests
-- Login timestamp tracking
-- Counter that increments with each request
+### 2. Persistensi Data Session
+- Penyimpanan username di berbagai request
+- Pelacakan timestamp login
+- Counter yang bertambah dengan setiap request
 
-### 3. Flash Messages System
-- Multiple message categories (info, success, warning, error)
-- Automatic message cleanup after display
-- Styled message display
+### 3. Sistem Flash Messages
+- Beberapa kategori pesan (info, success, warning, error)
+- Pembersihan pesan otomatis setelah ditampilkan
+- Tampilan pesan yang distyling
 
-### 4. AJAX Counter
-- Client-side counter increment using JavaScript fetch API
-- Server-side counter storage in session
-- Real-time UI updates
+### 4. Counter AJAX
+- Penambahan counter sisi client menggunakan JavaScript fetch API
+- Penyimpanan counter sisi server dalam session
+- Update UI real-time
 
-### 5. Session Information Display
-- Current session data visualization
-- Session keys listing
-- Session ID display (when available)
+### 5. Tampilan Informasi Session
+- Visualisasi data session saat ini
+- Daftar kunci session
+- Tampilan Session ID (jika tersedia)
 
-## Security Considerations
+## Pertimbangan Keamanan
 
-### Session Security
-- Sessions use signed cookies to prevent tampering
-- Secret key should be strong and unique per application
-- Session data is encrypted but visible to users (don't store sensitive data)
+### Keamanan Session
+- Sessions menggunakan cookie yang ditandatangani untuk mencegah pemalsuan
+- Kunci rahasia harus kuat dan unik per aplikasi
+- Data session dienkripsi tetapi terlihat oleh pengguna (jangan menyimpan data sensitif)
 
-### Best Practices
-- Use HTTPS in production to protect session cookies
-- Implement session timeout for security
-- Validate session data on each request
-- Use appropriate session storage for production (database sessions)
+### Praktik Terbaik
+- Gunakan HTTPS di production untuk melindungi cookie session
+- Implementasikan session timeout untuk keamanan
+- Validasi data session pada setiap request
+- Gunakan penyimpanan session yang sesuai untuk production (database sessions)
 
-## Template Features
+## Fitur Template
 
-### Jinja2 Templates
-- Dynamic content rendering based on session state
-- Conditional display of login/logout buttons
-- Flash message rendering
-- Session data visualization
+### Template Jinja2
+- Render konten dinamis berdasarkan state session
+- Tampilan kondisional tombol login/logout
+- Render flash messages
+- Visualisasi data session
 
-### Static Assets
-- CSS styling for session management interface
-- JavaScript for interactive features
-- Responsive design for mobile compatibility
+### Aset Statis
+- CSS styling untuk antarmuka manajemen session
+- JavaScript untuk fitur interaktif
+- Desain responsif untuk kompatibilitas mobile
 
-## Routes and Views
+## Routes dan Views
 
 ### Routes
-- `/` (home): Main page with session information
-- `/login`: Login form (GET) and processing (POST)
-- `/logout`: Logout functionality
-- `/counter`: AJAX endpoint for counter increment
-- `/flash`: Flash messages demonstration
+- `/` (home): Halaman utama dengan informasi session
+- `/login`: Form login (GET) dan pemrosesan (POST)
+- `/logout`: Fungsi logout
+- `/counter`: Endpoint AJAX untuk penambahan counter
+- `/flash`: Demonstrasi flash messages
 
-### View Functions
-- `home()`: Displays current session state
-- `login_form()`: Shows login form
-- `login_submit()`: Processes login form
-- `logout()`: Clears session and redirects
-- `counter()`: Increments and returns counter value
-- `flash_demo()`: Demonstrates flash messages
+### Fungsi View
+- `home()`: Menampilkan state session saat ini
+- `login_form()`: Menampilkan form login
+- `login_submit()`: Memproses form login
+- `logout()`: Membersihkan session dan redirect
+- `counter()`: Menambah dan mengembalikan nilai counter
+- `flash_demo()`: Mendemonstrasikan flash messages
 
-## Testing the Application
+## Menguji Aplikasi
 
-1. **Start the application**:
+1. **Mulai aplikasi**:
    ```bash
    cd 17_Transient_Data_Using_Sessions
    pserve development.ini
    ```
 
-2. **Test login functionality**:
-   - Visit http://localhost:6543/
-   - Click "Login" and enter a username
-   - Verify session data is displayed
+2. **Uji fungsi login**:
+   - Kunjungi http://localhost:6543/
+   - Klik "Login" dan masukkan username
+   - Verifikasi data session ditampilkan
 
-3. **Test counter**:
-   - Click "Increment Counter" button
-   - Observe counter value updates
+3. **Uji counter**:
+   - Klik tombol "Increment Counter"
+   - Amati update nilai counter
 
-4. **Test flash messages**:
-   - Visit the flash demo page
-   - Refresh to see different message types
+4. **Uji flash messages**:
+   - Kunjungi halaman flash demo
+   - Refresh untuk melihat tipe pesan yang berbeda
 
-5. **Test logout**:
-   - Click "Logout" to clear session
-   - Verify session data is removed
+5. **Uji logout**:
+   - Klik "Logout" untuk membersihkan session
+   - Verifikasi data session dihapus
 
-## Advanced Session Features
+## Fitur Session Lanjutan
 
 ### Session Timeouts
 ```python
-# Configure session timeout (in seconds)
+# Konfigurasi session timeout (dalam detik)
 my_session_factory = SignedCookieSessionFactory(
     'itsaseekreet',
-    timeout=3600  # 1 hour
+    timeout=3600  # 1 jam
 )
 ```
 
-### Custom Session Serialization
+### Serialisasi Session Kustom
 ```python
 import json
 
@@ -193,44 +193,44 @@ class CustomSession(dict):
         self.request = request
         super().__init__()
 
-# Use custom session class
+# Gunakan kelas session kustom
 my_session_factory = SignedCookieSessionFactory(
     'itsaseekreet',
     cookie_name='myapp_session',
     max_age=3600,
-    secure=True,  # HTTPS only
-    httponly=True  # Prevent JavaScript access
+    secure=True,  # Hanya HTTPS
+    httponly=True  # Cegah akses JavaScript
 )
 ```
 
 ### Server-side Sessions
-For applications requiring more security or larger session data:
+Untuk aplikasi yang membutuhkan keamanan lebih atau data session yang lebih besar:
 
 ```python
 from pyramid.session import UnencryptedCookieSessionFactoryConfig
 
-# Server-side session configuration would require additional setup
-# with a database or Redis backend
+# Konfigurasi session sisi server akan membutuhkan setup tambahan
+# dengan database atau backend Redis
 ```
 
-## Common Use Cases
+## Use Cases Umum
 
-1. **User Authentication**: Store user ID and login status
-2. **Shopping Carts**: Maintain cart contents across pages
-3. **Form Data**: Preserve form state during multi-step processes
-4. **User Preferences**: Remember user settings and customizations
-5. **Flash Messages**: Display one-time notifications
-6. **CSRF Protection**: Store tokens for form validation
+1. **Autentikasi Pengguna**: Menyimpan ID pengguna dan status login
+2. **Keranjang Belanja**: Mempertahankan isi keranjang di berbagai halaman
+3. **Data Form**: Mempertahankan state form selama proses multi-step
+4. **Preferensi Pengguna**: Mengingat pengaturan dan kustomisasi pengguna
+5. **Flash Messages**: Menampilkan notifikasi satu kali
+6. **Perlindungan CSRF**: Menyimpan token untuk validasi form
 
-## Performance Considerations
+## Pertimbangan Performa
 
-- Signed cookie sessions store data client-side, reducing server load
-- Session data is included in every request/response
-- Large session data can impact performance
-- Consider server-side sessions for high-traffic applications
+- Signed cookie sessions menyimpan data di sisi client, mengurangi beban server
+- Data session disertakan dalam setiap request/response
+- Data session yang besar dapat mempengaruhi performa
+- Pertimbangkan server-side sessions untuk aplikasi ber-traffic tinggi
 
-## Conclusion
+## Kesimpulan
 
-Sessions are fundamental to modern web applications, enabling stateful interactions in a stateless HTTP environment. This tutorial demonstrates the core concepts and practical implementation of session management in Pyramid, providing a foundation for building interactive web applications with user state persistence.
+Sessions adalah fundamental untuk aplikasi web modern, memungkinkan interaksi stateful dalam lingkungan HTTP yang stateless. Tutorial ini mendemonstrasikan konsep inti dan implementasi praktis dari manajemen session dalam Pyramid, memberikan fondasi untuk membangun aplikasi web interaktif dengan persistensi state pengguna.
 
-The implementation showcases both basic session operations and advanced features like flash messages, making it suitable for real-world applications requiring user session management.
+Implementasi ini menampilkan baik operasi session dasar maupun fitur lanjutan seperti flash messages, membuatnya cocok untuk aplikasi dunia nyata yang membutuhkan manajemen session pengguna.

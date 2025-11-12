@@ -1,55 +1,55 @@
-# Tutorial 16: Collecting Application Info With Logging
+# Tutorial 16: Mengumpulkan Informasi Aplikasi dengan Logging
 
-## Overview
-This tutorial demonstrates comprehensive logging implementation in Pyramid applications. Building on the view classes from tutorial 15, this tutorial shows how to collect, organize, and utilize application information through structured logging practices. You'll learn to implement logging at multiple levels, track request lifecycles, monitor performance, and handle errors effectively.
+## Gambaran Umum
+Tutorial ini mendemonstrasikan implementasi logging yang komprehensif dalam aplikasi Pyramid. Berdasarkan kelas view dari tutorial 15, tutorial ini menunjukkan cara mengumpulkan, mengorganisir, dan memanfaatkan informasi aplikasi melalui praktik logging terstruktur. Anda akan belajar mengimplementasikan logging di berbagai level, melacak siklus hidup request, memantau performa, dan menangani error secara efektif.
 
-## Key Concepts
+## Konsep Utama
 
-### Application Logging Fundamentals
-Understanding logging levels, formats, and best practices for web applications.
+### Dasar-Dasar Logging Aplikasi
+Memahami level logging, format, dan praktik terbaik untuk aplikasi web.
 
-### Request Lifecycle Tracking
-Logging throughout the entire request-response cycle.
+### Pelacakan Siklus Hidup Request
+Logging di seluruh siklus request-response.
 
-### Performance Monitoring
-Measuring and logging response times and resource usage.
+### Pemantauan Performa
+Mengukur dan mencatat waktu respons serta penggunaan sumber daya.
 
-### Error Handling and Debugging
-Comprehensive error logging and debugging information collection.
+### Penanganan Error dan Debugging
+Pengumpulan informasi error dan debugging yang komprehensif.
 
-### Structured Logging
-Consistent log formats with contextual information.
+### Logging Terstruktur
+Format log yang konsisten dengan informasi kontekstual.
 
-## Implementation Details
+## Detail Implementasi
 
-### Logging Configuration
+### Konfigurasi Logging
 
 ```python
 import logging
 
-# Configure logging
+# Konfigurasi logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 ```
 
-The logging configuration sets up the basic logging infrastructure with appropriate formatting and levels. This ensures all log messages follow a consistent structure with timestamps, logger names, and severity levels.
+Konfigurasi logging menyiapkan infrastruktur logging dasar dengan format dan level yang sesuai. Ini memastikan semua pesan log mengikuti struktur yang konsisten dengan timestamp, nama logger, dan level severity.
 
-### Request Logger Integration
+### Integrasi Logger Request
 
 ```python
 def get_logger(request):
-    """Add a logger to the request object."""
+    """Menambahkan logger ke objek request."""
     return logging.getLogger('tutorial')
 
-# In main function:
+# Di fungsi main:
 config.add_request_method(get_logger, 'logger', reify=True)
 ```
 
-Adding a logger as a request method makes it easily accessible throughout the application. The `reify=True` parameter ensures the logger is created once per request and cached.
+Menambahkan logger sebagai metode request membuatnya mudah diakses di seluruh aplikasi. Parameter `reify=True` memastikan logger dibuat sekali per request dan di-cache.
 
-### View-Level Logging
+### Logging Level View
 
 ```python
 @view_defaults(route_name='home', renderer='templates/home.html')
@@ -60,100 +60,100 @@ class HomeViews:
 
     @view_config(request_method='GET')
     def home(self):
-        self.logger.info(f"Home page accessed from {self.request.remote_addr}")
-        return {'title': 'Logging Tutorial', 'companies': list(COMPANIES.keys())}
+        self.logger.info(f"Halaman home diakses dari {self.request.remote_addr}")
+        return {'title': 'Tutorial Logging', 'companies': list(COMPANIES.keys())}
 ```
 
-Each view class initializes with a logger and logs significant events. This provides visibility into application usage patterns and helps with debugging.
+Setiap kelas view menginisialisasi dengan logger dan mencatat event penting. Ini memberikan visibilitas ke pola penggunaan aplikasi dan membantu debugging.
 
-### Performance Logging
+### Logging Performa
 
 ```python
 @view_config(request_method='GET')
 def hello(self):
     start_time = time.time()
-    self.logger.info(f"Hello page requested for name: {self.name}")
+    self.logger.info(f"Halaman hello diminta untuk nama: {self.name}")
 
-    result = {'name': self.name, 'greeting': f'Hello, {self.name}!'}
+    result = {'name': self.name, 'greeting': f'Halo, {self.name}!'}
 
     end_time = time.time()
-    self.logger.debug(f"Hello page rendered in {end_time - start_time:.4f} seconds")
+    self.logger.debug(f"Halaman hello dirender dalam {end_time - start_time:.4f} detik")
 
     return result
 ```
 
-Performance logging measures execution times and logs them at appropriate levels. Debug level for detailed timing, info level for general operations.
+Logging performa mengukur waktu eksekusi dan mencatatnya di level yang sesuai. Debug level untuk timing detail, info level untuk operasi umum.
 
-### Error Logging
+### Logging Error
 
 ```python
 @view_config(request_method='POST', renderer='json')
 def hello_post(self):
     try:
         data = self.request.json_body
-        # Process data
-        return {'result': 'processed'}
+        # Proses data
+        return {'result': 'diproses'}
     except Exception as e:
-        self.logger.error(f"Error processing POST request: {str(e)}")
-        return {'error': 'Invalid request data', 'details': str(e)}
+        self.logger.error(f"Error memproses POST request: {str(e)}")
+        return {'error': 'Data request tidak valid', 'details': str(e)}
 ```
 
-Error logging captures exceptions with context, helping identify and resolve issues. Both the error and a user-friendly response are logged.
+Logging error menangkap exception dengan konteks, membantu mengidentifikasi dan menyelesaikan masalah. Baik error maupun respons yang ramah pengguna dicatat.
 
-### API Logging
+### Logging API
 
 ```python
 @view_config(request_method='PUT', renderer='json')
 def update_company(self):
-    self.logger.info(f"PUT request to update company: {self.company_name}")
+    self.logger.info(f"PUT request untuk update company: {self.company_name}")
 
     try:
         update_data = self.request.json_body
-        self.logger.debug(f"Update data received: {update_data}")
-        # Process update
-        return {'message': 'Company updated successfully'}
+        self.logger.debug(f"Data update diterima: {update_data}")
+        # Proses update
+        return {'message': 'Company berhasil diupdate'}
     except Exception as e:
-        self.logger.error(f"Error updating company {self.company_name}: {str(e)}")
+        self.logger.error(f"Error mengupdate company {self.company_name}: {str(e)}")
         return {'error': str(e)}
 ```
 
-API operations log both successful operations and failures, with debug-level logging for detailed request data.
+Operasi API mencatat baik operasi yang berhasil maupun kegagalan, dengan logging level debug untuk data request detail.
 
-## Logging Levels and Usage
+## Level Logging dan Penggunaan
 
 ### DEBUG Level
-Used for detailed diagnostic information:
+Digunakan untuk informasi diagnostik detail:
 
 ```python
-self.logger.debug(f"Processing time: {end_time - start_time:.4f} seconds")
-self.logger.debug(f"Received data: {data}")
+self.logger.debug(f"Waktu pemrosesan: {end_time - start_time:.4f} detik")
+self.logger.debug(f"Data diterima: {data}")
 ```
 
 ### INFO Level
-Used for general application information:
+Digunakan untuk informasi umum aplikasi:
 
 ```python
-self.logger.info(f"Home page accessed from {self.request.remote_addr}")
-self.logger.info(f"Successfully processed request for {self.name}")
+self.logger.info(f"Halaman home diakses dari {self.request.remote_addr}")
+self.logger.info(f"Berhasil memproses request untuk {self.name}")
 ```
 
 ### WARNING Level
-Used for potentially harmful situations:
+Digunakan untuk situasi yang berpotensi bermasalah:
 
 ```python
-self.logger.warning(f"Company not found: {self.company_name}")
+self.logger.warning(f"Company tidak ditemukan: {self.company_name}")
 ```
 
 ### ERROR Level
-Used for serious problems:
+Digunakan untuk masalah serius:
 
 ```python
-self.logger.error(f"Error processing request: {str(e)}")
+self.logger.error(f"Error memproses request: {str(e)}")
 ```
 
-## Request Context Logging
+## Logging Konteks Request
 
-### Request Metadata
+### Metadata Request
 
 ```python
 def debug_info(self):
@@ -169,40 +169,40 @@ def debug_info(self):
     return debug_data
 ```
 
-Request context logging captures comprehensive information about each request, useful for debugging and security monitoring.
+Logging konteks request menangkap informasi komprehensif tentang setiap request, berguna untuk debugging dan monitoring keamanan.
 
-### User Activity Tracking
+### Pelacakan Aktivitas Pengguna
 
 ```python
 @view_config(route_name='logs', renderer='templates/logs.html')
 class LogViews:
     def __call__(self):
-        self.logger.info("Logs page accessed")
-        # Demonstrate different log levels
-        self.logger.debug("This is a debug message")
-        self.logger.info("This is an info message")
-        self.logger.warning("This is a warning message")
-        self.logger.error("This is an error message")
+        self.logger.info("Halaman logs diakses")
+        # Demonstrasi level logging berbeda
+        self.logger.debug("Ini adalah pesan debug")
+        self.logger.info("Ini adalah pesan info")
+        self.logger.warning("Ini adalah pesan warning")
+        self.logger.error("Ini adalah pesan error")
 ```
 
-User activity logging tracks page access and demonstrates logging level usage.
+Logging aktivitas pengguna melacak akses halaman dan mendemonstrasikan penggunaan level logging.
 
-## Structured Logging Patterns
+## Pola Logging Terstruktur
 
-### Consistent Message Formats
+### Format Pesan yang Konsisten
 
 ```python
-# Request logging
-self.logger.info(f"{self.request.method} {self.request.path} from {self.request.remote_addr}")
+# Logging request
+self.logger.info(f"{self.request.method} {self.request.path} dari {self.request.remote_addr}")
 
-# Operation logging
-self.logger.info(f"Company {self.company_name} updated successfully")
+# Logging operasi
+self.logger.info(f"Company {self.company_name} berhasil diupdate")
 
-# Error logging
-self.logger.error(f"Failed to process {operation}: {str(e)}")
+# Logging error
+self.logger.error(f"Gagal memproses {operation}: {str(e)}")
 ```
 
-### Contextual Information
+### Informasi Kontekstual
 
 ```python
 log_context = {
@@ -211,27 +211,27 @@ log_context = {
     'request_id': getattr(self.request, 'id', 'unknown'),
     'timestamp': datetime.now().isoformat()
 }
-self.logger.info(f"Operation completed", extra=log_context)
+self.logger.info(f"Operasi selesai", extra=log_context)
 ```
 
-## Performance Monitoring
+## Pemantauan Performa
 
-### Response Time Tracking
+### Pelacakan Waktu Respons
 
 ```python
 start_time = time.time()
-# Process request
+# Proses request
 result = self.process_request()
 end_time = time.time()
 
 response_time = end_time - start_time
-self.logger.info(f"Request processed in {response_time:.4f} seconds")
+self.logger.info(f"Request diproses dalam {response_time:.4f} detik")
 
-if response_time > 1.0:  # Log slow requests
-    self.logger.warning(f"Slow request detected: {response_time:.4f} seconds")
+if response_time > 1.0:  # Log request lambat
+    self.logger.warning(f"Request lambat terdeteksi: {response_time:.4f} detik")
 ```
 
-### Resource Usage Logging
+### Logging Penggunaan Sumber Daya
 
 ```python
 import psutil
@@ -242,12 +242,12 @@ def log_resource_usage(self):
     memory_usage = process.memory_info().rss / 1024 / 1024  # MB
     cpu_percent = process.cpu_percent()
 
-    self.logger.debug(f"Memory usage: {memory_usage:.2f} MB, CPU: {cpu_percent:.1f}%")
+    self.logger.debug(f"Penggunaan memori: {memory_usage:.2f} MB, CPU: {cpu_percent:.1f}%")
 ```
 
-## Error Handling Patterns
+## Pola Penanganan Error
 
-### Try-Catch with Logging
+### Try-Catch dengan Logging
 
 ```python
 try:
@@ -255,63 +255,63 @@ try:
     result = self.process_data(data)
     return {'success': True, 'result': result}
 except json.JSONDecodeError as e:
-    self.logger.warning(f"Invalid JSON received: {str(e)}")
-    return {'error': 'Invalid JSON format'}
+    self.logger.warning(f"JSON tidak valid diterima: {str(e)}")
+    return {'error': 'Format JSON tidak valid'}
 except Exception as e:
-    self.logger.error(f"Unexpected error: {str(e)}", exc_info=True)
+    self.logger.error(f"Error tak terduga: {str(e)}", exc_info=True)
     return {'error': 'Internal server error'}
 ```
 
-### Validation Error Logging
+### Logging Error Validasi
 
 ```python
 def validate_company_data(self, data):
     errors = []
     if 'name' not in data:
-        errors.append('name is required')
-        self.logger.warning("Company creation failed: missing name field")
+        errors.append('name diperlukan')
+        self.logger.warning("Pembuatan company gagal: field name hilang")
 
     if errors:
-        self.logger.error(f"Validation failed for company data: {errors}")
+        self.logger.error(f"Validasi gagal untuk data company: {errors}")
         raise ValidationError(errors)
 ```
 
-## Security Logging
+## Logging Keamanan
 
-### Authentication Events
+### Event Autentikasi
 
 ```python
 def log_authentication(self, username, success):
     if success:
-        self.logger.info(f"Successful login for user: {username}")
+        self.logger.info(f"Login berhasil untuk user: {username}")
     else:
-        self.logger.warning(f"Failed login attempt for user: {username} from {self.request.remote_addr}")
+        self.logger.warning(f"Percobaan login gagal untuk user: {username} dari {self.request.remote_addr}")
 ```
 
-### Access Control
+### Kontrol Akses
 
 ```python
 def check_permission(self, resource, action):
     if not self.has_permission(resource, action):
-        self.logger.warning(f"Access denied: {action} on {resource} for user {self.request.authenticated_userid}")
+        self.logger.warning(f"Akses ditolak: {action} pada {resource} untuk user {self.request.authenticated_userid}")
         raise HTTPForbidden()
 ```
 
-## Log Analysis and Monitoring
+## Analisis dan Pemantauan Log
 
-### Log Aggregation
+### Agregasi Log
 
 ```python
-# Example log aggregation patterns
+# Contoh pola agregasi log
 error_count = 0
 request_count = 0
 
-# In middleware or periodic task
+# Di middleware atau tugas periodik
 def analyze_logs():
-    # Count errors in last hour
-    # Count requests by endpoint
-    # Identify slow requests
-    # Detect unusual patterns
+    # Hitung error dalam jam terakhir
+    # Hitung request berdasarkan endpoint
+    # Identifikasi request lambat
+    # Deteksi pola tidak biasa
 ```
 
 ### Alerting
@@ -320,20 +320,20 @@ def analyze_logs():
 def check_error_threshold():
     recent_errors = get_recent_errors()
     if len(recent_errors) > ERROR_THRESHOLD:
-        # Send alert
-        self.logger.critical(f"Error threshold exceeded: {len(recent_errors)} errors in last hour")
+        # Kirim alert
+        self.logger.critical(f"Batas error terlampaui: {len(recent_errors)} error dalam jam terakhir")
 ```
 
 ## Testing Logging
 
-### Unit Testing Log Output
+### Unit Testing Output Log
 
 ```python
 def test_logging():
     with mock.patch('logging.Logger.info') as mock_info:
         view = HomeViews(dummy_request)
         view.home()
-        mock_info.assert_called_with("Home page accessed from 127.0.0.1")
+        mock_info.assert_called_with("Halaman home diakses dari 127.0.0.1")
 ```
 
 ### Integration Testing
@@ -344,12 +344,12 @@ def test_request_logging(app):
         app.get('/')
         assert mock_info.called
         call_args = mock_info.call_args[0][0]
-        assert 'Home page accessed' in call_args
+        assert 'Halaman home diakses' in call_args
 ```
 
-## Configuration Management
+## Manajemen Konfigurasi
 
-### Environment-Based Logging
+### Logging Berbasis Environment
 
 ```python
 import os
@@ -358,7 +358,7 @@ log_level = getattr(logging, os.environ.get('LOG_LEVEL', 'INFO').upper())
 logging.basicConfig(level=log_level)
 ```
 
-### Structured Configuration
+### Konfigurasi Terstruktur
 
 ```ini
 [logger_tutorial]
@@ -372,59 +372,59 @@ args = ('app.log',)
 formatter = detailed
 ```
 
-## Best Practices
+## Praktik Terbaik
 
-### Log Message Guidelines
+### Panduan Pesan Log
 
-- Use consistent formats
-- Include relevant context
-- Avoid sensitive information
-- Use appropriate log levels
+- Gunakan format yang konsisten
+- Sertakan konteks yang relevan
+- Hindari informasi sensitif
+- Gunakan level logging yang sesuai
 
-### Performance Considerations
+### Pertimbangan Performa
 
-- Log asynchronously when possible
-- Use structured logging for better parsing
-- Implement log rotation
-- Monitor log file sizes
+- Log secara asynchronous jika memungkinkan
+- Gunakan logging terstruktur untuk parsing yang lebih baik
+- Implementasikan rotasi log
+- Pantau ukuran file log
 
-### Security Considerations
+### Pertimbangan Keamanan
 
-- Never log passwords or sensitive data
-- Sanitize user input in logs
-- Implement log access controls
-- Regular log review and analysis
+- Jangan pernah mencatat password atau data sensitif
+- Sanitasi input pengguna di log
+- Implementasikan kontrol akses log
+- Tinjau dan analisis log secara berkala
 
-## Analysis
+## Analisis
 
-### Benefits of Comprehensive Logging
+### Manfaat Logging Komprehensif
 
-- **Debugging**: Easier identification and resolution of issues
-- **Monitoring**: Real-time visibility into application health
-- **Security**: Tracking of suspicious activities
-- **Performance**: Identification of bottlenecks and optimization opportunities
-- **Auditing**: Compliance and regulatory requirements
+- **Debugging**: Identifikasi dan resolusi masalah yang lebih mudah
+- **Monitoring**: Visibilitas real-time ke kesehatan aplikasi
+- **Keamanan**: Pelacakan aktivitas mencurigakan
+- **Performa**: Identifikasi bottleneck dan peluang optimasi
+- **Auditing**: Kebutuhan compliance dan regulasi
 
-### Logging Overhead
+### Overhead Logging
 
-- **Performance Impact**: Logging operations consume resources
-- **Storage Requirements**: Log files can grow quickly
-- **Privacy Concerns**: Careful handling of personal data
+- **Dampak Performa**: Operasi logging mengonsumsi sumber daya
+- **Kebutuhan Penyimpanan**: File log dapat tumbuh dengan cepat
+- **Masalah Privasi**: Penanganan data pribadi yang hati-hati
 
-### Implementation Patterns
+### Pola Implementasi
 
-- **Centralized Configuration**: Consistent logging setup across the application
-- **Context Propagation**: Request IDs and user context throughout the call stack
-- **Structured Data**: JSON-formatted logs for better analysis
-- **Log Levels**: Appropriate use of DEBUG, INFO, WARNING, ERROR levels
+- **Konfigurasi Terpusat**: Setup logging yang konsisten di seluruh aplikasi
+- **Propagasi Konteks**: ID request dan konteks pengguna di seluruh call stack
+- **Data Terstruktur**: Log berformat JSON untuk analisis yang lebih baik
+- **Level Logging**: Penggunaan DEBUG, INFO, WARNING, ERROR yang tepat
 
-### Scalability Factors
+### Faktor Skalabilitas
 
-- **Log Aggregation**: Centralized logging for distributed systems
-- **Asynchronous Logging**: Non-blocking log operations
-- **Log Rotation**: Automatic management of log file sizes
-- **Compression**: Storage optimization for historical logs
+- **Agregasi Log**: Logging terpusat untuk sistem terdistribusi
+- **Logging Asynchronous**: Operasi log non-blocking
+- **Rotasi Log**: Manajemen otomatis ukuran file log
+- **Kompresi**: Optimasi penyimpanan untuk log historis
 
-## Conclusion
+## Kesimpulan
 
-Comprehensive logging is essential for modern web applications. This tutorial demonstrates how to implement logging throughout a Pyramid application, from basic request tracking to advanced performance monitoring and error handling. Effective logging practices enable better debugging, monitoring, security, and maintenance of web applications. Understanding these patterns allows developers to build more robust, observable, and maintainable systems.
+Logging yang komprehensif sangat penting untuk aplikasi web modern. Tutorial ini mendemonstrasikan cara mengimplementasikan logging di seluruh aplikasi Pyramid, dari pelacakan request dasar hingga pemantauan performa lanjutan dan penanganan error. Praktik logging yang efektif memungkinkan debugging, monitoring, keamanan, dan pemeliharaan aplikasi web yang lebih baik. Memahami pola-pola ini memungkinkan developer membangun sistem yang lebih robust, observable, dan maintainable.

@@ -1,35 +1,35 @@
-# Tutorial 18: Forms and Validation with Deform
+# Tutorial 18: Form dan Validasi dengan Deform
 
-## Overview
+## Gambaran Umum
 
-This tutorial demonstrates how to create robust web forms using Deform, a Python HTML form generation library built on top of Colander (a data validation and deserialization library). Deform provides a comprehensive solution for form generation, validation, and rendering in Pyramid applications.
+Tutorial ini mendemonstrasikan cara membuat form web yang robust menggunakan Deform, sebuah library generasi form HTML Python yang dibangun di atas Colander (library validasi data dan deserialisasi). Deform menyediakan solusi komprehensif untuk generasi form, validasi, dan rendering dalam aplikasi Pyramid.
 
-## Key Concepts
+## Konsep Utama
 
-### What is Deform?
+### Apa itu Deform?
 
-Deform is a Python library for generating HTML forms from schemas defined using Colander. It provides:
+Deform adalah library Python untuk menghasilkan form HTML dari skema yang didefinisikan menggunakan Colander. Ini menyediakan:
 
-- **Schema-based form generation**: Forms are defined using Python schemas
-- **Automatic validation**: Client and server-side validation
-- **Widget system**: Rich set of form widgets (text inputs, checkboxes, selects, etc.)
-- **Bootstrap integration**: Built-in Bootstrap CSS framework support
-- **Extensible architecture**: Custom widgets and validators
+- **Generasi form berbasis skema**: Form didefinisikan menggunakan skema Python
+- **Validasi otomatis**: Validasi sisi client dan server
+- **Sistem widget**: Kumpulan widget form yang kaya (input teks, checkbox, select, dll.)
+- **Integrasi Bootstrap**: Dukungan framework CSS Bootstrap bawaan
+- **Arsitektur yang dapat diperluas**: Widget dan validator kustom
 
-### Colander Schema System
+### Sistem Skema Colander
 
-Colander provides data validation and deserialization:
+Colander menyediakan validasi data dan deserialisasi:
 
-- **Schema nodes**: Define data types and validation rules
-- **Validators**: Built-in and custom validation functions
-- **Serialization/Deserialization**: Convert between Python objects and external representations
-- **Error handling**: Comprehensive error reporting
+- **Node skema**: Mendefinisikan tipe data dan aturan validasi
+- **Validator**: Fungsi validasi bawaan dan kustom
+- **Serialisasi/Deserialisasi**: Konversi antara objek Python dan representasi eksternal
+- **Penanganan error**: Pelaporan error yang komprehensif
 
-## Implementation Details
+## Detail Implementasi
 
-### Application Configuration
+### Konfigurasi Aplikasi
 
-The application includes Deform static resources and configures Jinja2 templating:
+Aplikasi menyertakan resource statis Deform dan mengkonfigurasi templating Jinja2:
 
 ```python
 config.add_static_view('deform_static', 'deform:static/')
@@ -37,43 +37,43 @@ config.include('pyramid_jinja2')
 config.add_jinja2_renderer('.html')
 ```
 
-### Schema Definitions
+### Definisi Skema
 
-#### Contact Form Schema
+#### Skema Form Kontak
 ```python
 class Contact(colander.MappingSchema):
     name = colander.SchemaNode(
         colander.String(),
-        title="Name",
-        description="Your full name",
+        title="Nama",
+        description="Nama lengkap Anda",
         validator=colander.Length(min=2, max=100)
     )
     email = colander.SchemaNode(
         colander.String(),
         title="Email",
-        description="Your email address",
+        description="Alamat email Anda",
         validator=colander.Email()
     )
     message = colander.SchemaNode(
         colander.String(),
-        title="Message",
-        description="Your message",
+        title="Pesan",
+        description="Pesan Anda",
         widget=deform.widget.TextAreaWidget(rows=10),
         validator=colander.Length(min=10, max=1000)
     )
 ```
 
-#### User Registration Schema
+#### Skema Registrasi Pengguna
 ```python
 class User(colander.MappingSchema):
     name = colander.SchemaNode(
         colander.String(),
-        title="Full Name",
+        title="Nama Lengkap",
         validator=colander.Length(min=3, max=100)
     )
     age = colander.SchemaNode(
         colander.Integer(),
-        title="Age",
+        title="Usia",
         validator=colander.Range(min=13, max=120)
     )
     email = colander.SchemaNode(
@@ -92,28 +92,28 @@ class User(colander.MappingSchema):
 
     def validator(self, node, cstruct):
         if cstruct.get('password') != cstruct.get('confirm_password'):
-            raise colander.Invalid(node, "Passwords do not match")
+            raise colander.Invalid(node, "Password tidak cocok")
 ```
 
-#### Sequence Form Schema
+#### Skema Form Sequence
 ```python
 class SequenceItem(colander.MappingSchema):
-    name = colander.SchemaNode(colander.String(), title="Name")
-    value = colander.SchemaNode(colander.Integer(), title="Value")
+    name = colander.SchemaNode(colander.String(), title="Nama")
+    value = colander.SchemaNode(colander.Integer(), title="Nilai")
 
 class SequenceForm(colander.MappingSchema):
-    title = colander.SchemaNode(colander.String(), title="Form Title")
+    title = colander.SchemaNode(colander.String(), title="Judul Form")
     items = colander.SchemaNode(
         colander.Sequence(),
         SequenceItem(),
-        title="Items",
+        title="Item",
         widget=deform.widget.SequenceWidget(min_len=1, max_len=10)
     )
 ```
 
-### Form Processing
+### Pemrosesan Form
 
-#### Basic Form Handling
+#### Penanganan Form Dasar
 ```python
 @view_config(route_name='contact', renderer='templates/contact.html')
 def contact(request):
@@ -124,8 +124,8 @@ def contact(request):
         controls = request.POST.items()
         try:
             appstruct = form.validate(controls)
-            # Process valid form data
-            request.session.flash("Thank you for your message!", 'success')
+            # Proses data form yang valid
+            request.session.flash("Terima kasih atas pesan Anda!", 'success')
             return HTTPFound(location=request.route_url('home'))
         except deform.ValidationFailure as e:
             return {'form': e.render()}
@@ -133,42 +133,42 @@ def contact(request):
     return {'form': form.render()}
 ```
 
-### Widget Types
+### Tipe Widget
 
-#### Text Input Widgets
-- `TextInputWidget`: Basic text input
-- `TextAreaWidget`: Multi-line text input
-- `PasswordWidget`: Password input (masked)
-- `HiddenWidget`: Hidden form field
+#### Widget Input Teks
+- `TextInputWidget`: Input teks dasar
+- `TextAreaWidget`: Input teks multi-baris
+- `PasswordWidget`: Input password (tersembunyi)
+- `HiddenWidget`: Field form tersembunyi
 
-#### Selection Widgets
-- `SelectWidget`: Dropdown selection
-- `RadioChoiceWidget`: Radio button selection
-- `CheckboxChoiceWidget`: Multiple checkbox selection
+#### Widget Seleksi
+- `SelectWidget`: Seleksi dropdown
+- `RadioChoiceWidget`: Seleksi radio button
+- `CheckboxChoiceWidget`: Seleksi multiple checkbox
 - `CheckboxWidget`: Single checkbox
 
-#### Sequence Widgets
-- `SequenceWidget`: Dynamic list with add/remove functionality
+#### Widget Sequence
+- `SequenceWidget`: Daftar dinamis dengan fungsi tambah/hapus
 
-#### Date/Time Widgets
-- `DateInputWidget`: Date picker
-- `DateTimeInputWidget`: Date and time picker
+#### Widget Tanggal/Waktu
+- `DateInputWidget`: Pemetik tanggal
+- `DateTimeInputWidget`: Pemetik tanggal dan waktu
 
-### Validation Types
+### Tipe Validasi
 
-#### Built-in Validators
-- `Length(min, max)`: String length validation
-- `Range(min, max)`: Numeric range validation
-- `Email()`: Email format validation
-- `Regex(pattern)`: Regular expression validation
-- `OneOf(choices)`: Value must be in list
-- `NoneOf(choices)`: Value must not be in list
+#### Validator Bawaan
+- `Length(min, max)`: Validasi panjang string
+- `Range(min, max)`: Validasi rentang numerik
+- `Email()`: Validasi format email
+- `Regex(pattern)`: Validasi ekspresi reguler
+- `OneOf(choices)`: Nilai harus ada dalam daftar
+- `NoneOf(choices)`: Nilai tidak boleh ada dalam daftar
 
-#### Custom Validators
+#### Validator Kustom
 ```python
 def custom_validator(node, value):
     if not value.startswith('prefix_'):
-        raise colander.Invalid(node, "Value must start with 'prefix_'")
+        raise colander.Invalid(node, "Nilai harus diawali dengan 'prefix_'")
 
 class CustomSchema(colander.MappingSchema):
     field = colander.SchemaNode(
@@ -177,71 +177,71 @@ class CustomSchema(colander.MappingSchema):
     )
 ```
 
-### Error Handling
+### Penanganan Error
 
-#### Validation Failure
+#### Kegagalan Validasi
 ```python
 try:
     appstruct = form.validate(controls)
 except deform.ValidationFailure as e:
-    # Form validation failed
+    # Validasi form gagal
     return {'form': e.render()}
 ```
 
-#### Custom Error Messages
+#### Pesan Error Kustom
 ```python
 name = colander.SchemaNode(
     colander.String(),
     validator=colander.Length(min=2, max=100),
-    title="Name",
-    description="Enter your full name",
-    missing_msg="Name is required",
-    too_short="Name must be at least ${min} characters",
-    too_long="Name must be at most ${max} characters"
+    title="Nama",
+    description="Masukkan nama lengkap Anda",
+    missing_msg="Nama diperlukan",
+    too_short="Nama harus minimal ${min} karakter",
+    too_long="Nama harus maksimal ${max} karakter"
 )
 ```
 
-## Features Implemented
+## Fitur yang Diimplementasikan
 
-### 1. Contact Form
-- Basic form with name, email, and message fields
-- Server-side validation
-- Success/error messaging with flash messages
-- Bootstrap-styled form rendering
+### 1. Form Kontak
+- Form dasar dengan field nama, email, dan pesan
+- Validasi sisi server
+- Pesan sukses/error dengan flash messages
+- Render form dengan gaya Bootstrap
 
-### 2. User Registration Form
-- Comprehensive registration form
-- Password confirmation validation
-- Multiple input types (text, email, password, select, checkboxes)
-- Age validation with range checking
-- Interest selection with checkboxes
-- Country dropdown
-- Optional biography field
+### 2. Form Registrasi Pengguna
+- Form registrasi komprehensif
+- Validasi konfirmasi password
+- Beberapa tipe input (teks, email, password, select, checkbox)
+- Validasi usia dengan pengecekan rentang
+- Seleksi minat dengan checkbox
+- Dropdown negara
+- Field biografi opsional
 
-### 3. Sequence Form
-- Dynamic form with add/remove functionality
-- Multiple items with name-value pairs
-- Minimum and maximum item limits
-- Individual item validation
+### 3. Form Sequence
+- Form dinamis dengan fungsi tambah/hapus
+- Beberapa item dengan pasangan nama-nilai
+- Batas minimum dan maksimum item
+- Validasi item individual
 
-### 4. Form Validation
-- Client-side validation feedback
-- Server-side validation with detailed error messages
-- Custom validation rules (password confirmation)
-- Real-time validation feedback
+### 4. Validasi Form
+- Umpan balik validasi sisi client
+- Validasi sisi server dengan pesan error detail
+- Aturan validasi kustom (konfirmasi password)
+- Umpan balik validasi real-time
 
-### 5. User Interface
-- Responsive Bootstrap-based design
-- Form field highlighting and focus states
-- Error and success state styling
-- Password strength indicator
-- Loading states during form submission
+### 5. Antarmuka Pengguna
+- Desain responsif berbasis Bootstrap
+- Penyorotan field form dan state fokus
+- Styling state error dan sukses
+- Indikator kekuatan password
+- State loading selama pengiriman form
 
-## Technical Implementation
+## Implementasi Teknis
 
-### View Functions
+### Fungsi View
 
-#### Contact Form View
+#### View Form Kontak
 ```python
 @view_config(route_name='contact', renderer='templates/contact.html')
 def contact(request):
@@ -253,17 +253,17 @@ def contact(request):
         try:
             appstruct = form.validate(controls)
             request.session.flash(
-                f"Thank you {appstruct['name']}! Your message has been sent.",
+                f"Terima kasih {appstruct['name']}! Pesan Anda telah dikirim.",
                 'success'
             )
             return HTTPFound(location=request.route_url('home'))
         except deform.ValidationFailure as e:
-            return {'form': e.render(), 'title': 'Contact Form'}
+            return {'form': e.render(), 'title': 'Form Kontak'}
 
-    return {'form': form.render(), 'title': 'Contact Form'}
+    return {'form': form.render(), 'title': 'Form Kontak'}
 ```
 
-#### User Form View
+#### View Form Pengguna
 ```python
 @view_config(route_name='user_form', renderer='templates/user_form.html')
 def user_form(request):
@@ -275,17 +275,17 @@ def user_form(request):
         try:
             appstruct = form.validate(controls)
             request.session.flash(
-                f"Welcome {appstruct['name']}! Your account has been created.",
+                f"Selamat datang {appstruct['name']}! Akun Anda telah dibuat.",
                 'success'
             )
             return HTTPFound(location=request.route_url('home'))
         except deform.ValidationFailure as e:
-            return {'form': e.render(), 'title': 'User Registration'}
+            return {'form': e.render(), 'title': 'Registrasi Pengguna'}
 
-    return {'form': form.render(), 'title': 'User Registration'}
+    return {'form': form.render(), 'title': 'Registrasi Pengguna'}
 ```
 
-#### Sequence Form View
+#### View Form Sequence
 ```python
 @view_config(route_name='sequence_form', renderer='templates/sequence_form.html')
 def sequence_form(request):
@@ -298,19 +298,19 @@ def sequence_form(request):
             appstruct = form.validate(controls)
             item_count = len(appstruct['items'])
             request.session.flash(
-                f"Form '{appstruct['title']}' submitted with {item_count} items!",
+                f"Form '{appstruct['title']}' dikirim dengan {item_count} item!",
                 'success'
             )
             return HTTPFound(location=request.route_url('home'))
         except deform.ValidationFailure as e:
-            return {'form': e.render(), 'title': 'Sequence Form'}
+            return {'form': e.render(), 'title': 'Form Sequence'}
 
-    return {'form': form.render(), 'title': 'Sequence Form'}
+    return {'form': form.render(), 'title': 'Form Sequence'}
 ```
 
-### Template Integration
+### Integrasi Template
 
-#### Form Rendering
+#### Render Form
 ```html
 <div class="form-container">
     {{ form|safe }}
@@ -326,78 +326,78 @@ def sequence_form(request):
 {% endfor %}
 ```
 
-### JavaScript Enhancements
+### Peningkatan JavaScript
 
-#### Form Validation
+#### Validasi Form
 ```javascript
 function validateEmail(input) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const isValid = emailRegex.test(input.value);
 
     if (input.value && !isValid) {
-        showFieldError(input, 'Please enter a valid email address');
+        showFieldError(input, 'Harap masukkan alamat email yang valid');
     }
 }
 
 function validatePasswordStrength(input) {
-    // Password strength calculation and visual feedback
+    // Perhitungan kekuatan password dan umpan balik visual
 }
 ```
 
-## Security Considerations
+## Pertimbangan Keamanan
 
-### Form Security
-- CSRF protection through Pyramid's built-in CSRF support
-- Input sanitization through Colander validation
-- Password field masking
-- Secure session handling for flash messages
+### Keamanan Form
+- Perlindungan CSRF melalui dukungan CSRF bawaan Pyramid
+- Sanitisasi input melalui validasi Colander
+- Penyembunyian field password
+- Penanganan session yang aman untuk flash messages
 
-### Validation Security
-- Server-side validation as primary defense
-- Client-side validation for user experience
-- Input length limits to prevent buffer overflows
-- Email validation to prevent malformed data
+### Keamanan Validasi
+- Validasi sisi server sebagai pertahanan utama
+- Validasi sisi client untuk pengalaman pengguna
+- Batas panjang input untuk mencegah buffer overflow
+- Validasi email untuk mencegah data yang rusak
 
-## Best Practices
+## Praktik Terbaik
 
-### Schema Design
-- Use descriptive field titles and descriptions
-- Provide helpful error messages
-- Set appropriate validation constraints
-- Use appropriate widget types for data types
+### Desain Skema
+- Gunakan judul dan deskripsi field yang deskriptif
+- Berikan pesan error yang membantu
+- Atur batasan validasi yang sesuai
+- Gunakan tipe widget yang sesuai untuk tipe data
 
-### Form Handling
-- Always validate on server side
-- Handle validation failures gracefully
-- Provide clear success/error feedback
-- Use appropriate HTTP redirects after successful submission
+### Penanganan Form
+- Selalu validasi di sisi server
+- Tangani kegagalan validasi dengan baik
+- Berikan umpan balik sukses/error yang jelas
+- Gunakan redirect HTTP yang sesuai setelah pengiriman berhasil
 
-### User Experience
-- Provide real-time validation feedback
-- Use appropriate input types (email, number, etc.)
-- Group related fields logically
-- Provide helpful placeholder text and descriptions
+### Pengalaman Pengguna
+- Berikan umpan balik validasi real-time
+- Gunakan tipe input yang sesuai (email, number, dll.)
+- Kelompokkan field terkait secara logis
+- Berikan teks placeholder dan deskripsi yang membantu
 
-## Advanced Features
+## Fitur Lanjutan
 
-### Custom Widgets
+### Widget Kustom
 ```python
 class CustomWidget(deform.widget.Widget):
     def serialize(self, field, cstruct, **kw):
-        # Custom serialization logic
+        # Logika serialisasi kustom
         pass
 
     def deserialize(self, field, pstruct):
-        # Custom deserialization logic
+        # Logika deserialisasi kustom
         pass
 ```
 
-### Custom Validators
+### Validator Kustom
 ```python
 def unique_username_validator(node, value):
-    # Check database for unique username
+    # Periksa database untuk username unik
     if not is_username_unique(value):
-        raise colander.Invalid(node, "Username already exists")
+        raise colander.Invalid(node, "Username sudah ada")
 
 class RegistrationSchema(colander.MappingSchema):
     username = colander.SchemaNode(
@@ -406,15 +406,15 @@ class RegistrationSchema(colander.MappingSchema):
     )
 ```
 
-### Form Pre-population
+### Pre-populasi Form
 ```python
-# Pre-populate form with existing data
+# Pre-populasi form dengan data yang ada
 form = deform.Form(schema, buttons=('submit',))
 appstruct = {'name': 'John Doe', 'email': 'john@example.com'}
 form_rendered = form.render(appstruct)
 ```
 
-### File Upload Handling
+### Penanganan Upload File
 ```python
 import colander
 import deform.widget
@@ -426,54 +426,54 @@ class FileUpload(colander.MappingSchema):
     )
 ```
 
-## Testing the Application
+## Menguji Aplikasi
 
-1. **Start the application**:
+1. **Mulai aplikasi**:
    ```bash
    cd 18_Forms_and_Validation_with_Deform
    pserve development.ini
    ```
 
-2. **Test contact form**:
-   - Visit http://localhost:6543/contact
-   - Try submitting with missing fields
-   - Try invalid email format
-   - Submit valid form
+2. **Uji form kontak**:
+   - Kunjungi http://localhost:6543/contact
+   - Coba kirim dengan field yang hilang
+   - Coba format email tidak valid
+   - Kirim form yang valid
 
-3. **Test user registration**:
-   - Visit http://localhost:6543/user
-   - Test password confirmation
-   - Try different validation scenarios
-   - Submit complete form
+3. **Uji registrasi pengguna**:
+   - Kunjungi http://localhost:6543/user
+   - Tes konfirmasi password
+   - Coba skenario validasi berbeda
+   - Kirim form lengkap
 
-4. **Test sequence form**:
-   - Visit http://localhost:6543/sequence
-   - Add and remove items
-   - Test validation on individual items
-   - Submit form with multiple items
+4. **Uji form sequence**:
+   - Kunjungi http://localhost:6543/sequence
+   - Tambah dan hapus item
+   - Tes validasi pada item individual
+   - Kirim form dengan beberapa item
 
-5. **Test validation feedback**:
-   - Observe real-time validation
-   - Check error message styling
-   - Verify success states
+5. **Uji umpan balik validasi**:
+   - Amati validasi real-time
+   - Periksa styling pesan error
+   - Verifikasi state sukses
 
-## Performance Considerations
+## Pertimbangan Performa
 
-- Deform forms are rendered server-side
-- Static assets (CSS/JS) should be cached
-- Large forms may benefit from pagination
-- Sequence widgets can impact performance with many items
+- Form Deform dirender di sisi server
+- Aset statis (CSS/JS) harus di-cache
+- Form besar dapat diuntungkan dari pagination
+- Widget sequence dapat mempengaruhi performa dengan banyak item
 
-## Conclusion
+## Kesimpulan
 
-This tutorial demonstrates comprehensive form handling with Deform and Colander in Pyramid applications. The implementation showcases:
+Tutorial ini mendemonstrasikan penanganan form komprehensif dengan Deform dan Colander dalam aplikasi Pyramid. Implementasi ini menampilkan:
 
-- Schema-based form definition
-- Comprehensive validation
-- Rich widget ecosystem
-- Professional UI with Bootstrap
-- Client-side enhancements
-- Security best practices
-- User experience optimization
+- Definisi form berbasis skema
+- Validasi komprehensif
+- Ekosistem widget yang kaya
+- UI profesional dengan Bootstrap
+- Peningkatan sisi client
+- Praktik keamanan terbaik
+- Optimasi pengalaman pengguna
 
-Deform provides a powerful, flexible system for building complex web forms with robust validation, making it an excellent choice for Pyramid applications requiring sophisticated form handling.
+Deform menyediakan sistem yang powerful dan fleksibel untuk membangun form web kompleks dengan validasi yang robust, menjadikannya pilihan yang sangat baik untuk aplikasi Pyramid yang membutuhkan penanganan form yang canggih.

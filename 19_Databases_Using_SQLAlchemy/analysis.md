@@ -1,28 +1,28 @@
-# Tutorial 19: Databases Using SQLAlchemy
+# Tutorial 19: Database Menggunakan SQLAlchemy
 
-## Overview
-This tutorial demonstrates how to integrate SQLAlchemy, a powerful Object-Relational Mapping (ORM) library, with Pyramid applications. It covers database setup, model definition, session management, and CRUD operations, providing a foundation for building data-driven web applications.
+## Gambaran Umum
+Tutorial ini mendemonstrasikan cara mengintegrasikan SQLAlchemy, sebuah library Object-Relational Mapping (ORM) yang powerful, dengan aplikasi Pyramid. Ini mencakup setup database, definisi model, manajemen session, dan operasi CRUD, memberikan fondasi untuk membangun aplikasi web berbasis data.
 
-## Key Concepts
+## Konsep Utama
 
 ### SQLAlchemy ORM
-Understanding Object-Relational Mapping and how it simplifies database interactions.
+Memahami Object-Relational Mapping dan bagaimana hal itu menyederhanakan interaksi database.
 
-### Database Models
-Defining Python classes that map to database tables.
+### Model Database
+Mendefinisikan kelas Python yang memetakan ke tabel database.
 
-### Session Management
-Managing database connections and transactions.
+### Manajemen Session
+Mengelola koneksi database dan transaksi.
 
-### CRUD Operations
-Implementing Create, Read, Update, and Delete operations.
+### Operasi CRUD
+Mengimplementasikan operasi Create, Read, Update, dan Delete.
 
-### Database Initialization
-Setting up and populating the database schema.
+### Inisialisasi Database
+Menyiapkan dan mengisi skema database.
 
-## Implementation Details
+## Detail Implementasi
 
-### SQLAlchemy Model Definition
+### Definisi Model SQLAlchemy
 
 ```python
 from sqlalchemy import (
@@ -56,9 +56,9 @@ class User(Base):
     email = Column(Text, unique=True)
 ```
 
-The models define the database schema using SQLAlchemy's declarative syntax. Relationships between tables are established using `relationship()` and `ForeignKey`.
+Model mendefinisikan skema database menggunakan sintaks deklaratif SQLAlchemy. Hubungan antar tabel dibuat menggunakan `relationship()` dan `ForeignKey`.
 
-### Database Session Configuration
+### Konfigurasi Session Database
 
 ```python
 from zope.sqlalchemy import ZopeTransactionExtension
@@ -66,9 +66,9 @@ from zope.sqlalchemy import ZopeTransactionExtension
 DBSession = scoped_session(sessionmaker(extension=ZopeTransactionExtension()))
 ```
 
-The `ZopeTransactionExtension` integrates SQLAlchemy sessions with Pyramid's transaction management, ensuring proper commit/rollback behavior.
+`ZopeTransactionExtension` mengintegrasikan session SQLAlchemy dengan manajemen transaksi Pyramid, memastikan perilaku commit/rollback yang tepat.
 
-### Database Initialization Script
+### Skrip Inisialisasi Database
 
 ```python
 def main(argv=sys.argv):
@@ -81,9 +81,9 @@ def main(argv=sys.argv):
     Base.metadata.create_all(engine)
 ```
 
-The initialization script creates all tables defined in the models and populates them with initial data.
+Skrip inisialisasi membuat semua tabel yang didefinisikan dalam model dan mengisinya dengan data awal.
 
-### View Functions with Database Operations
+### Fungsi View dengan Operasi Database
 
 ```python
 @view_config(route_name='page', renderer='templates/page.html')
@@ -91,7 +91,7 @@ def page_view(request):
     pagename = request.matchdict['pagename']
     page = DBSession.query(Page).filter_by(name=pagename).first()
     if page is None:
-        raise HTTPNotFound('No such page')
+        raise HTTPNotFound('Halaman tidak ditemukan')
 
     return dict(page=page, user=get_user(request))
 
@@ -106,47 +106,47 @@ def add_page_view(request):
         return HTTPFound(location=request.route_url('page', pagename=pagename))
 ```
 
-Views perform database queries and modifications using the configured session.
+View melakukan query dan modifikasi database menggunakan session yang dikonfigurasi.
 
-## Analysis
+## Analisis
 
-### Benefits of SQLAlchemy Integration
+### Manfaat Integrasi SQLAlchemy
 
-- **Abstraction**: Database operations are performed using Python objects
-- **Portability**: Code works with multiple database backends
-- **Productivity**: Reduces boilerplate SQL code
-- **Maintainability**: Changes to database schema are reflected in code
-- **Performance**: Efficient query generation and execution
+- **Abstraksi**: Operasi database dilakukan menggunakan objek Python
+- **Portabilitas**: Kode bekerja dengan berbagai backend database
+- **Produktivitas**: Mengurangi kode SQL boilerplate
+- **Maintainability**: Perubahan pada skema database tercermin dalam kode
+- **Performa**: Generasi dan eksekusi query yang efisien
 
-### Database Session Management
+### Manajemen Session Database
 
-- **Scoped Sessions**: Thread-local sessions prevent concurrency issues
-- **Transaction Integration**: Automatic commit/rollback with Pyramid transactions
-- **Connection Pooling**: Efficient reuse of database connections
-- **Lazy Loading**: Related objects loaded on-demand
+- **Scoped Sessions**: Session thread-local mencegah masalah konkurensi
+- **Integrasi Transaksi**: Commit/rollback otomatis dengan transaksi Pyramid
+- **Connection Pooling**: Penggunaan ulang koneksi database yang efisien
+- **Lazy Loading**: Objek terkait dimuat on-demand
 
-### Security Considerations
+### Pertimbangan Keamanan
 
-- **Input Validation**: All user input must be validated before database operations
-- **SQL Injection Prevention**: SQLAlchemy automatically escapes parameters
-- **Permission Checks**: Database operations should respect authorization rules
-- **Data Sanitization**: User data should be sanitized before storage
+- **Validasi Input**: Semua input pengguna harus divalidasi sebelum operasi database
+- **Pencegahan SQL Injection**: SQLAlchemy secara otomatis meng-escape parameter
+- **Pengecekan Izin**: Operasi database harus menghormati aturan otorisasi
+- **Sanitisasi Data**: Data pengguna harus disanitasi sebelum penyimpanan
 
-### Performance Optimization
+### Optimasi Performa
 
-- **Query Optimization**: Use `selectinload` or `joinedload` for relationships
-- **Indexing**: Add database indexes for frequently queried columns
-- **Caching**: Implement caching layers for frequently accessed data
-- **Pagination**: Limit result sets for large datasets
+- **Optimasi Query**: Gunakan `selectinload` atau `joinedload` untuk relasi
+- **Indexing**: Tambahkan indeks database untuk kolom yang sering di-query
+- **Caching**: Implementasikan lapisan caching untuk data yang sering diakses
+- **Pagination**: Batasi set hasil untuk dataset besar
 
-### Best Practices
+### Praktik Terbaik
 
-- **Model Separation**: Keep business logic separate from models
-- **Migration Scripts**: Use Alembic for database schema changes
-- **Testing**: Use in-memory databases for unit tests
-- **Connection Configuration**: Store database URLs in configuration files
-- **Error Handling**: Implement proper exception handling for database errors
+- **Pemisahan Model**: Jaga logika bisnis terpisah dari model
+- **Skrip Migrasi**: Gunakan Alembic untuk perubahan skema database
+- **Testing**: Gunakan database in-memory untuk unit test
+- **Konfigurasi Koneksi**: Simpan URL database di file konfigurasi
+- **Penanganan Error**: Implementasikan penanganan exception yang tepat untuk error database
 
-## Conclusion
+## Kesimpulan
 
-SQLAlchemy provides a powerful and flexible way to work with databases in Pyramid applications. By abstracting database operations into Python objects, it simplifies development and improves maintainability. Understanding SQLAlchemy's patterns and best practices enables the creation of robust, scalable data-driven applications. Proper session management and transaction handling ensure data integrity and application reliability.
+SQLAlchemy menyediakan cara yang powerful dan fleksibel untuk bekerja dengan database dalam aplikasi Pyramid. Dengan mengabstraksi operasi database ke dalam objek Python, hal itu menyederhanakan pengembangan dan meningkatkan maintainability. Memahami pola dan praktik terbaik SQLAlchemy memungkinkan pembuatan aplikasi berbasis data yang robust dan scalable. Manajemen session dan penanganan transaksi yang tepat memastikan integritas data dan keandalan aplikasi.

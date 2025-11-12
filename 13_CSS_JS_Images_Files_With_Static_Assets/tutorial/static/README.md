@@ -1,25 +1,29 @@
-# Static Assets Directory
+# Direktori Aset Statis
 
-This directory contains static assets served by the Pyramid application:
+Direktori ini berisi aset statis yang disajikan oleh aplikasi Pyramid:
 
-## Files:
-- `app.css` - Main stylesheet with modern CSS features
-- `app.js` - Interactive JavaScript functionality
-- `logo.png` - Logo image (placeholder - replace with actual PNG)
+## File:
 
-## Features Demonstrated:
-- CSS Grid and Flexbox layouts
-- CSS animations and transitions
-- Responsive design with media queries
-- JavaScript DOM manipulation
-- Event handling
-- Performance monitoring
-- Dynamic content updates
+  - `app.css` - Stylesheet utama dengan fitur CSS modern
+  - `app.js` - Fungsionalitas JavaScript interaktif
+  - `logo.png` - Gambar logo (placeholder - ganti dengan PNG asli)
 
-## Static URL Generation:
-In templates, static assets are referenced using:
+## Fitur yang Ditampilkan:
+
+  - Tata letak CSS Grid dan Flexbox
+  - Animasi dan transisi CSS
+  - Desain responsif dengan media queries
+  - Manipulasi DOM JavaScript
+  - Penanganan event (event handling)
+  - Pemantauan performa
+  - Pembaruan konten dinamis
+
+## Pembuatan URL Statis:
+
+Di dalam templat, aset statis direferensikan menggunakan:
+
 ```
 {{ request.static_url('tutorial:static/filename.ext') }}
 ```
 
-This generates proper URLs that work in both development and production environments.
+Ini menghasilkan URL yang tepat yang berfungsi baik di lingkungan pengembangan maupun produksi.

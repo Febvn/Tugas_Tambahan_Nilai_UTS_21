@@ -1,154 +1,188 @@
-# Tutorial 12: Templating With jinja2
+# Tutorial 12: Membuat Templat Dengan jinja2
 
-## Overview
-This tutorial introduces Jinja2 templating in Pyramid applications, demonstrating how to separate presentation logic from application logic using powerful template rendering.
+## Gambaran Umum
 
-## Key Concepts
+Tutorial ini memperkenalkan templat Jinja2 dalam aplikasi Pyramid, menunjukkan cara memisahkan logika presentasi dari logika aplikasi menggunakan rendering templat yang kuat.
 
-### Template Engines
-Jinja2 as a modern, fast template engine for Python.
+## Konsep Utama
 
-### Template Rendering
-How Pyramid integrates with Jinja2 for HTML generation.
+### Mesin Templat
 
-### Template Variables
-Passing data from views to templates.
+Jinja2 sebagai mesin templat modern dan cepat untuk Python.
 
-## Implementation Details
+### Rendering Templat
 
-### Configuration
+Bagaimana Pyramid terintegrasi dengan Jinja2 untuk pembuatan HTML.
+
+### Variabel Templat
+
+Meneruskan data dari view ke templat.
+
+## Detail Implementasi
+
+### Konfigurasi
+
 ```python
 config.include('pyramid_jinja2')
 config.add_jinja2_renderer('.html')
 ```
 
-### View Configuration
+### Konfigurasi View
+
 ```python
 @view_config(route_name='home', renderer='templates/home.html')
 def home(request):
-    return {'name': 'Home View'}
+    return {'name': 'Home View'}
 ```
 
-### Template Syntax
+### Sintaks Templat
+
 ```html
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Home - {{ name }}</title>
+    <title>Home - {{ name }}</title>
 </head>
 <body>
-    <h1>Welcome to {{ name }}</h1>
+    <h1>Welcome to {{ name }}</h1>
 </body>
 </html>
 ```
 
-## Template Features
+## Fitur Templat
 
-### Variable Interpolation
-Inserting Python variables into templates.
+### Interpolasi Variabel
 
-### Control Structures
-- `{% if %}` conditions
-- `{% for %}` loops
-- `{% set %}` variable assignment
+Memasukkan variabel Python ke dalam templat.
 
-### Filters
-Transforming variables in templates.
+### Struktur Kontrol
 
-### Template Inheritance
-Base templates and extending them.
+  - Kondisi `{% if %}`
+  - Perulangan `{% for %}`
+  - Penetapan variabel `{% set %}`
+
+### Filter
+
+Mengubah variabel dalam templat.
+
+### Pewarisan Templat
+
+Templat dasar dan perluasannya.
 
 ## Jinja2 vs Chameleon
 
-### Syntax Comparison
-- Jinja2: `{{ variable }}`, `{% if %}`
-- Chameleon: `${variable}`, `tal:condition`
+### Perbandingan Sintaks
 
-### Performance
-Both are fast, but Jinja2 is generally faster for complex templates.
+  - Jinja2: `{{ variable }}`, `{% if %}`
+  - Chameleon: `${variable}`, `tal:condition`
 
-### Features
-Jinja2 has more built-in filters and functions.
+### Performa
 
-### Ecosystem
-Jinja2 is widely used outside Pyramid.
+Keduanya cepat, tetapi Jinja2 umumnya lebih cepat untuk templat yang kompleks.
 
-## Advanced Templating
+### Fitur
 
-### Macros
-Reusable template components.
+Jinja2 memiliki lebih banyak filter dan fungsi bawaan.
 
-### Includes
-Including other templates.
+### Ekosistem
 
-### Custom Filters
-Creating application-specific filters.
+Jinja2 banyak digunakan di luar Pyramid.
 
-### Template Context
-Managing template variables and scope.
+## Templat Tingkat Lanjut
 
-## Template Organization
+### Makro
 
-### Directory Structure
-Organizing templates in logical directories.
+Komponen templat yang dapat digunakan kembali.
 
-### Naming Conventions
-Consistent template naming.
+### Include
 
-### Asset Management
-Handling CSS, JavaScript, and images.
+Menyertakan templat lain.
 
-### Template Caching
-Performance optimization for templates.
+### Filter Kustom
 
-## Analysis
+Membuat filter khusus aplikasi.
 
-### Separation of Concerns
-Benefits of separating logic from presentation.
+### Konteks Templat
 
-### Maintainability
-Easier maintenance with template separation.
+Mengelola variabel dan cakupan templat.
 
-### Reusability
-Template reuse across different views.
+## Organisasi Templat
 
-### Performance Considerations
-Template compilation and caching.
+### Struktur Direktori
 
-### Security
-Preventing template injection attacks.
+Mengatur templat dalam direktori logis.
 
-## Best Practices
+### Konvensi Penamaan
 
-### Template Structure
-- Use consistent directory structure
-- Keep templates small and focused
-- Use meaningful variable names
-- Document template purpose
+Penamaan templat yang konsisten.
 
-### Variable Passing
-- Pass only necessary data to templates
-- Use dictionaries for complex data
-- Avoid business logic in templates
-- Sanitize user input
+### Manajemen Aset
 
-### Template Inheritance
-- Create base templates for common elements
-- Use blocks for customizable sections
-- Keep inheritance hierarchy simple
-- Document block purposes
+Menangani CSS, JavaScript, dan gambar.
 
-### Performance
-- Enable template caching in production
-- Minimize template complexity
-- Use appropriate filters
-- Profile template rendering
+### Caching Templat
 
-### Security
-- Escape user input automatically
-- Use safe filters when needed
-- Validate template data
-- Avoid template injection
+Optimasi performa untuk templat.
 
-## Conclusion
-Jinja2 templating provides a powerful and flexible way to generate HTML in Pyramid applications. Its clean syntax, extensive features, and performance make it an excellent choice for modern web development. Understanding template organization, variable passing, and best practices enables developers to create maintainable and efficient web applications.
+## Analisis
+
+### Pemisahan Kepentingan (Separation of Concerns)
+
+Manfaat memisahkan logika dari presentasi.
+
+### Keterpeliharaan (Maintainability)
+
+Perawatan lebih mudah dengan pemisahan templat.
+
+### Ketergunaan Kembali (Reusability)
+
+Penggunaan kembali templat di berbagai view.
+
+### Pertimbangan Performa
+
+Kompilasi dan caching templat.
+
+### Keamanan
+
+Mencegah serangan injeksi templat.
+
+## Praktik Terbaik
+
+### Struktur Templat
+
+  - Gunakan struktur direktori yang konsisten
+  - Jaga agar templat tetap kecil dan fokus
+  - Gunakan nama variabel yang bermakna
+  - Dokumentasikan tujuan templat
+
+### Penerusan Variabel
+
+  - Hanya teruskan data yang diperlukan ke templat
+  - Gunakan kamus (dictionary) untuk data kompleks
+  - Hindari logika bisnis di dalam templat
+  - Sanitasi input pengguna
+
+### Pewarisan Templat
+
+  - Buat templat dasar untuk elemen umum
+  - Gunakan blok untuk bagian yang dapat disesuaikan
+  - Jaga agar hierarki pewarisan tetap sederhana
+  - Dokumentasikan tujuan blok
+
+### Performa
+
+  - Aktifkan caching templat di produksi
+  - Minimalkan kompleksitas templat
+  - Gunakan filter yang sesuai
+  - Profil rendering templat
+
+### Keamanan
+
+  - Escape input pengguna secara otomatis
+  - Gunakan filter aman bila diperlukan
+  - Validasi data templat
+  - Hindari injeksi templat
+
+## Kesimpulan
+
+Templat Jinja2 menyediakan cara yang kuat dan fleksibel untuk menghasilkan HTML dalam aplikasi Pyramid. Sintaksnya yang bersih, fitur yang luas, dan performa menjadikannya pilihan yang sangat baik untuk pengembangan web modern. Memahami organisasi templat, penerusan variabel, dan praktik terbaik memungkinkan pengembang membuat aplikasi web yang dapat dipelihara dan efisien.
